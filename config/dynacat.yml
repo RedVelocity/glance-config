@@ -106,18 +106,18 @@ pages:
               - title: StreamyStats
                 url: https://sst.esh.redvelo.city
                 icon: sh:streamystats
-              - title: Bentopdf
-                url: https://bento.${BASE_HOST}/
-                icon: sh:bentopdf
-              - title: Radarr
-                url: https://rad.${BASE_HOST}/
-                icon: sh:radarr
-              - title: Sonarr
-                url: https://son.${BASE_HOST}/
-                icon: sh:sonarr
               - title: qBittorrent
                 url: https://qb.${BASE_HOST}/
                 icon: sh:qbittorrent
+              - title: Seerr
+                url: https://seerr.${BASE_HOST}/
+                icon: sh:seerr
+              - title: Sonarr
+                url: https://son.${BASE_HOST}/
+                icon: sh:sonarr
+              - title: Bentopdf
+                url: https://bento.${BASE_HOST}/
+                icon: sh:bentopdf
               - title: Dockhand
                 url: https://dockhand.${BASE_HOST}/
                 icon: sh:dockhand

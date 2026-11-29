@@ -28,6 +28,8 @@
     {{ $radarrReq := printf "%s/api/v3/calendar?start=%s&end=%s" $radarrBaseUrl $startDate $endDate }}
     {{ $sonarrReq := printf "%s/api/v3/calendar?includeSeries=true&start=%s&end=%s" $sonarrBaseUrl $now $endDate }}
 
+    {{ $count := 0 }}
+
     {{ $radarrData := newRequest $radarrReq
       | withHeader "Accept" "application/json"
       | withHeader "X-Api-Key" $radarrKey
@@ -58,6 +60,7 @@
               (ge $digitalRelease $startDate)
               (le $digitalRelease $endDate)
             }}
+            {{ $count = add $count 1 }}
             {{ $title := .String "title" }}
             {{ $id := .Int "id" }}
             {{ $titleSlug := .String "titleSlug" }}
@@ -80,8 +83,8 @@
                 <li class="text-truncate size-sm">
                   Digital
                 </li>
-                <li class="text-truncate size-sm">
-                  {{ $dateStr }}
+                <li class="text-truncate size-sm" title="{{ $dateStr }}">
+                  <span {{ $digitalRelease | parseRelativeTime "rfc3339" }}></span>
                 </li>
               </ul>
             </div>
@@ -94,6 +97,7 @@
              ============================================================ */}}
 
         {{ range $sonarrData.JSON.Array "" | sortByTime "airDateUtc" "rfc3339" "asc" }}
+          {{ $count = add $count 1 }}
           {{ $seriesId := .Int "seriesId" }}
           {{ $coverUrl := printf "%s/api/v3/mediacover/%d/poster-500.jpg?apikey=%s" $sonarrBaseUrl $seriesId $sonarrKey }}
           {{ $title := "" }}
@@ -106,10 +110,9 @@
             {{ $titleSlug = .String "series.titleSlug" }}
           {{ end }}
           {{ $link := printf "%s/series/%s" $sonarrUrl $titleSlug }}
-          {{ $date := .String "airDateUtc" | parseTime "RFC3339" }}
           {{ $seString := printf "S%02dE%02d" (.Int "seasonNumber") (.Int "episodeNumber") }}
           {{ $episodeTitle := .String "title" }}
-          {{ $dateStr := $date.Format "Mon, 2-Jan 15:04" }}
+          {{ $dateStr := .String "airDateUtc" | parseTime "RFC3339" | formatTime "Mon, 2-Jan" }}
 
           <div class="card widget-content-frame">
             <img src="{{ secureImageURL $coverUrl }}"
@@ -126,14 +129,20 @@
               <li class="text-truncate size-sm">
                 {{ $seString }} | {{ $episodeTitle }}
               </li>
-              <li class="text-truncate size-sm">
-                {{ $dateStr }}
+              <li class="text-truncate size-sm" title="{{ $dateStr }}">
+                <span {{ .String "airDateUtc" | parseRelativeTime "rfc3339" }}></span>
               </li>
             </ul>
           </div>
         {{ end }}
       </div>
     </div>
+
+    {{ if eq $count 0 }}
+    <div class="widget-content-frame padding-widget">
+      <p class="size-h4 color-subdue">No releases found</p>
+    </div>
+    {{ end }}
 
     {{ else }}
 
